@@ -1149,3 +1149,7 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - GitHub nightly build disabled for inactivity since Aug 2026; last runs failed only on the Linux AppImage jobs.
 
 **Next:** see app-build-progress.md, awaiting approval.
+
+**Correction, deploy method:** this deploy ran `docker compose build` on docker-apps, which the Hudu runbook (article 1012) forbids since the 2026-12-10 memory incident. No harm done (26 GB available, nothing killed). In future build on the Mac with `--platform linux/amd64`, `docker save | ssh docker-apps sudo docker load`, then `up -d --no-deps --no-build`.
+
+**Security, awaiting approval:** production `.env` sets neither CONSOLE_SECRET_KEY nor CONSOLE_DB_PASSWORD, so the console runs on the default values in the source. That source is in the public GitHub repo. Audit log shows nothing unexpected. Fix: generate both, store in Keeper, set in `.env`, change the DB role password, recreate the backend (signs everyone out).
