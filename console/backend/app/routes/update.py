@@ -18,10 +18,26 @@ CACHE_TTL = 600  # 10 minutes
 
 # Regex to extract version from asset filenames like "rustdesk-1.3.8-x86_64.exe"
 _VERSION_RE = re.compile(r"rustdesk-(\d+\.\d+\.\d+)")
+_TAG_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
+
+
+def _pick_release(releases: list) -> dict | None:
+    """Return the newest published client release (tag vX.Y.Z).
+
+    A release counts only once its signed metadata (rustdesk-update.json) is
+    attached: the build uploads that last, so clients never see a partial release.
+    """
+    ready = []
+    for release in releases:
+        m = _TAG_RE.fullmatch(release.get("tag_name", ""))
+        names = {a.get("name") for a in release.get("assets", [])}
+        if m and not release.get("draft") and "rustdesk-update.json" in names:
+            ready.append((tuple(int(p) for p in m.groups()), release))
+    return max(ready, key=lambda r: r[0])[1] if ready else None
 
 
 async def _fetch_latest_release() -> dict | None:
-    """Fetch the latest nightly release from GitHub."""
+    """Fetch the newest client release from GitHub, or the old nightly one."""
     import time
 
     global _release_cache, _cache_ts
@@ -30,31 +46,19 @@ async def _fetch_latest_release() -> dict | None:
     if _release_cache and (now - _cache_ts) < CACHE_TTL:
         return _release_cache
 
+    headers = {"Accept": "application/vnd.github.v3+json"}
+    base = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
     try:
-        async with httpx.AsyncClient() as client:
-            # Get the "nightly" release (pre-release tag)
-            resp = await client.get(
-                f"https://api.github.com/repos/{GITHUB_REPO}/releases/tags/nightly",
-                headers={"Accept": "application/vnd.github.v3+json"},
-                timeout=10,
-            )
-            if resp.status_code == 200:
-                data = resp.json()
-                _release_cache = data
+        async with httpx.AsyncClient(timeout=10, headers=headers) as client:
+            resp = await client.get(base, params={"per_page": 30})
+            release = _pick_release(resp.json()) if resp.status_code == 200 else None
+            if not release:
+                resp = await client.get(f"{base}/tags/nightly")
+                release = resp.json() if resp.status_code == 200 else None
+            if release:
+                _release_cache = release
                 _cache_ts = now
-                return data
-
-            # Fallback: get latest release (non-prerelease)
-            resp = await client.get(
-                f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest",
-                headers={"Accept": "application/vnd.github.v3+json"},
-                timeout=10,
-            )
-            if resp.status_code == 200:
-                data = resp.json()
-                _release_cache = data
-                _cache_ts = now
-                return data
+                return release
 
     except Exception as e:
         logger.warning("Failed to fetch GitHub release: %s", e)
@@ -206,28 +210,13 @@ async def version_check(request: Request):
     with a `url` field. The client extracts the version from the URL's last
     path segment and uses it for comparison and download URL construction.
 
-    We return a URL pointing to our own /api/update/release/{version} so that:
-    1. The version is correctly extracted from the path
-    2. Download URLs (constructed by replacing 'tag' with 'download') resolve
-       to our redirect endpoint that proxies to the actual GitHub asset
+    Clients from 1.5.5 on accept only the GitHub release page of our own
+    repository, then verify that release's signed metadata before installing.
     """
     release = await _fetch_latest_release()
-    if not release:
+    if not release or not _TAG_RE.fullmatch(release.get("tag_name", "")):
         return JSONResponse(content={"url": ""})
-
-    assets = release.get("assets", [])
-    version = _extract_version(assets)
-    if not version:
-        return JSONResponse(content={"url": ""})
-
-    # Build the base URL from forwarded headers (behind nginx proxy)
-    scheme = request.headers.get("x-forwarded-proto", "https")
-    host = request.headers.get("host", "rd.aspendora.com")
-    base_url = f"{scheme}://{host}"
-    # Use our release endpoint so the client extracts the version correctly
-    # and download URL construction hits our redirect endpoint
-    url = f"{base_url}/api/update/release/{version}"
-    return JSONResponse(content={"url": url})
+    return JSONResponse(content={"url": release.get("html_url", "")})
 
 
 @router.get("/update/release/{version}/{filename}")

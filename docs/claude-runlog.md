@@ -31,7 +31,7 @@
 
 **4. Password**
 - Set via CLI: `"Aspendora Remote.exe" --password <REDACTED-in-Keeper>` -> "Done!"
-- Password stored encrypted in config: `password = '00b55VpQPQdNixzcouSQEDO8XGT6o40WQG4mp1Cm8='`
+- Password stored encrypted in config: `password = '[REDACTED]'`
 
 **5. RustDesk ID**
 - **RustDesk ID: 144370270**
@@ -158,7 +158,7 @@ The Aspendora Remote agent on 3E-ADMINPC is **healthy and fully operational**:
 - **Goal**: Enable unattended remote access (no manual approval needed)
 - **What**: Set password `<REDACTED-in-Keeper>` in config file `C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\Aspendora Remote\config\Aspendora Remote.toml`
 - **Method**: Edited config directly via CWA (the `--password` CLI flag failed because `is_installed()` checks for `Aspendora Remote.exe` which didn't exist yet). Also copied `rustdesk.exe` to `Aspendora Remote.exe` in the install dir.
-- **Result**: Service encrypted and stored the password on restart. Config shows: `password = '005hF/bZow24/OGvpRfZQu0NvsuTC2HGqY/S0wQdF/'`
+- **Result**: Service encrypted and stored the password on restart. Config shows: `password = '[REDACTED]'`
 
 ---
 
@@ -1027,7 +1027,7 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
   3. Start the service
 - **Result**: **SUCCESS**
   - Config after edit showed `password = '<REDACTED-in-Keeper>'` (plain text before service reads it)
-  - After service start, config showed `password = '005hF/bZow24/OGvpRfZQu0NvsuTC2HGqY/S0wQdF/'` (hashed by service on startup)
+  - After service start, config showed `password = '[REDACTED]'` (hashed by service on startup)
   - Service STATE: 4 RUNNING
 
 ### Step 3: Fix future CLI compatibility
