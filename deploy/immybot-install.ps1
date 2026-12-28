@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    ImmyBot System Script - RustDesk Client Install for Aspendora Technologies
+    ImmyBot System Script - Aspendora Remote Client Install
 
 .DESCRIPTION
-    Runs on the target computer as SYSTEM. Downloads the Aspendora-signed RustDesk
-    client, installs silently, configures for rd.aspendora.com, and calls the
+    Runs on the target computer as SYSTEM. Downloads the newest Aspendora-signed
+    client, installs it silently (server settings are built in), and calls the
     console API to auto-assign the device to a group matching the ImmyBot tenant.
 
 .NOTES
@@ -21,11 +21,10 @@
 #region Configuration
 
 $GitHubRepo       = "lacymooretx/rustdesk"
-$GitHubRelease    = "nightly"
-$IdServer         = "rd.aspendora.com"
-$RelayServer      = "rd.aspendora.com"
+$AppName          = "Aspendora Remote"
+$SignerPattern    = "^CN=`"?Aspendora Technologies"
 $ConsoleApiBase   = "https://rd.aspendora.com/api"
-$ConsoleApiToken  = ""  # Set to your arc_... API token from the RustDesk console
+$ConsoleApiToken  = ""  # Set to your arc_... API token from the Aspendora Remote console
 
 #endregion
 
@@ -52,44 +51,37 @@ function Write-Log {
 
 $ErrorActionPreference = "Stop"
 
-Write-Log "=== RustDesk Install ==="
-Write-Log "Server:    $IdServer"
+Write-Log "=== $AppName Install ==="
 Write-Log "Running as: $([System.Security.Principal.WindowsIdentity]::GetCurrent().Name)"
 if ($TenantName) { Write-Log "Tenant:    $TenantName" }
 
 # ============================================================
 # Step 0: Resolve latest installer URL from GitHub Release
 # ============================================================
-Write-Log "Step 0: Resolving latest installer from GitHub ($GitHubRepo @ $GitHubRelease)..."
+Write-Log "Step 0: Resolving newest release from GitHub ($GitHubRepo)..."
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$releaseUrl = "https://api.github.com/repos/$GitHubRepo/releases/tags/$GitHubRelease"
-$release = Invoke-RestMethod -Uri $releaseUrl -Headers @{ "User-Agent" = "ImmyBot" } -ErrorAction Stop
+# A release is complete once its signed update metadata is attached.
+$releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$GitHubRepo/releases?per_page=100" `
+    -Headers @{ "User-Agent" = "ImmyBot" } -ErrorAction Stop
+$release = $releases |
+    Where-Object { -not $_.draft -and $_.tag_name -match '^v\d+\.\d+\.\d+$' -and $_.assets.name -contains 'rustdesk-update.json' } |
+    Sort-Object { [version]$_.tag_name.Substring(1) } -Descending |
+    Select-Object -First 1
+if (-not $release) { throw "No complete vX.Y.Z release found in $GitHubRepo" }
+$targetVersion = $release.tag_name.Substring(1)
 
-$asset = $release.assets | Where-Object { $_.name -match "^rustdesk-.*x86_64\.exe$" } | Select-Object -First 1
-if (-not $asset) {
-    throw "Could not find x86_64.exe asset in GitHub release '$GitHubRelease'"
-}
+$asset = $release.assets | Where-Object { $_.name -eq "rustdesk-$targetVersion-x86_64.exe" } | Select-Object -First 1
+if (-not $asset) { throw "Release $($release.tag_name) has no x86_64 installer" }
 
 $InstallerUrl = $asset.browser_download_url
 Write-Log "Resolved: $($asset.name) ($([math]::Round($asset.size / 1MB, 2)) MB)"
 
 # ============================================================
-# Step 1: Stop existing RustDesk
+# Step 1: Paths (the installer stops the service and processes itself)
 # ============================================================
-Write-Log "Step 1: Stopping existing RustDesk..."
-
-$svc = Get-Service -Name "RustDesk" -ErrorAction SilentlyContinue
-if ($svc) {
-    Stop-Service -Name "RustDesk" -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Seconds 2
-    Write-Log "Service stopped"
-}
-
-Get-Process -Name "rustdesk" -ErrorAction SilentlyContinue |
-    Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 1
-Write-Log "Processes cleared"
+$installDir = Join-Path $env:ProgramFiles $AppName
+$rdExe      = Join-Path $installDir "$AppName.exe"
 
 # ============================================================
 # Step 2: Download installer
@@ -111,131 +103,69 @@ Write-Log "Downloaded: $([math]::Round($fileSize / 1MB, 2)) MB"
 Write-Log "Step 3: Checking Authenticode signature..."
 $sig = Get-AuthenticodeSignature -FilePath $installerPath
 Write-Log "Signature: $($sig.Status) - $($sig.SignerCertificate.Subject)"
+if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch $SignerPattern) {
+    Remove-Item $installerPath -Force -ErrorAction SilentlyContinue
+    throw "Installer is not validly signed by Aspendora Technologies; not installing"
+}
 
 # ============================================================
 # Step 4: Silent install (fire-and-forget, poll for binary)
 # ============================================================
 Write-Log "Step 4: Running silent install..."
 
-$rdExe = "C:\Program Files\RustDesk\rustdesk.exe"
+Start-Process -FilePath $installerPath -ArgumentList "--silent-install" -WindowStyle Hidden
+Write-Log "Installer launched"
 
-# Launch installer detached via cmd /c so it can't block
-Start-Process -FilePath "cmd.exe" -ArgumentList "/c `"$installerPath`" --silent-install" -WindowStyle Hidden
-Write-Log "Installer launched (detached)"
-
-# Poll for the binary to appear
-$installed = $false
-for ($i = 1; $i -le 24; $i++) {  # up to 2 minutes
+# Poll until the target version is in place (an upgrade starts with the old one there)
+$installedVersion = $null
+for ($i = 1; $i -le 36; $i++) {  # up to 3 minutes
     Start-Sleep -Seconds 5
     if (Test-Path $rdExe) {
-        $installed = $true
-        Write-Log "Binary detected after $($i * 5)s"
-        break
+        $installedVersion = ((Get-Item $rdExe).VersionInfo.ProductVersion -split '\+')[0]
+        if ($installedVersion -eq $targetVersion) { break }
     }
-    Write-Log "Waiting for install... ($($i * 5)s)"
 }
-
-if (-not $installed) {
-    Write-Log "Binary not found after 120s" -Level Error
-    Get-Process -Name "rustdesk*" -ErrorAction SilentlyContinue |
-        Where-Object { $_.Path -like "*TEMP*" } |
-        Stop-Process -Force -ErrorAction SilentlyContinue
-    Remove-Item $installerPath -Force -ErrorAction SilentlyContinue
-    throw "RustDesk binary not found after 120s install timeout"
+if ($installedVersion -ne $targetVersion) {
+    throw "Expected $AppName $targetVersion after 180s, found '$installedVersion'"
 }
-
-Start-Sleep -Seconds 3
-$installedVersion = (Get-Item $rdExe).VersionInfo.ProductVersion
 Write-Log "Installed: v$installedVersion"
 
 # ============================================================
-# Step 5: Write configuration
+# Step 5: Server settings
 # ============================================================
-Write-Log "Step 5: Writing configuration for $IdServer..."
-
-$configContent = @"
-rendezvous_server = '$IdServer'
-nat_type = 1
-serial = 0
-
-[options]
-custom-rendezvous-server = '$IdServer'
-relay-server = '$RelayServer'
-api-server = 'https://$IdServer'
-"@
-
-# User-level config
-$userConfigDir = Join-Path $env:APPDATA "RustDesk\config"
-if (-not (Test-Path $userConfigDir)) {
-    New-Item -ItemType Directory -Path $userConfigDir -Force | Out-Null
-}
-Set-Content -Path (Join-Path $userConfigDir "RustDesk2.toml") -Value $configContent -Force
-Write-Log "Wrote user config"
-
-# System-level config (LocalService)
-$sysConfigDir = "C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config"
-if (-not (Test-Path $sysConfigDir)) {
-    New-Item -ItemType Directory -Path $sysConfigDir -Force | Out-Null
-}
-Set-Content -Path (Join-Path $sysConfigDir "RustDesk2.toml") -Value $configContent -Force
-Write-Log "Wrote system config"
+# Nothing to write: the server, key and console address are built into the client.
 
 # ============================================================
 # Step 6: Start service
 # ============================================================
-Write-Log "Step 6: Starting RustDesk service..."
-
-Start-Sleep -Seconds 3
-$svc = Get-Service -Name "RustDesk" -ErrorAction SilentlyContinue
-if ($svc) {
-    if ($svc.Status -eq "Running") {
-        Restart-Service -Name "RustDesk" -Force
-        Write-Log "Service restarted"
-    } else {
-        Start-Service -Name "RustDesk"
-        Write-Log "Service started"
-    }
+Write-Log "Step 6: Waiting for the $AppName service..."
+$svc = $null
+for ($i = 1; $i -le 12; $i++) {
+    $svc = Get-Service -Name $AppName -ErrorAction SilentlyContinue
+    if ($svc -and $svc.Status -eq 'Running') { break }
+    if ($svc -and $i -eq 6) { Start-Service -Name $AppName -ErrorAction SilentlyContinue }
     Start-Sleep -Seconds 5
-    $svc = Get-Service -Name "RustDesk"
-    Write-Log "Service status: $($svc.Status)"
-} else {
-    Write-Log "RustDesk service not found" -Level Warning
 }
+if (-not $svc -or $svc.Status -ne 'Running') { throw "$AppName service is not running" }
+Write-Log "Service status: $($svc.Status)"
 
 # ============================================================
-# Step 7: Read RustDesk ID
+# Step 7: Read device ID
 # ============================================================
-Write-Log "Step 7: Reading RustDesk ID..."
+Write-Log "Step 7: Reading the device ID..."
 
 $rustdeskId = $null
-$idFile = "C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config\RustDesk.toml"
 for ($i = 1; $i -le 6; $i++) {
-    if (Test-Path $idFile) {
-        $idContent = Get-Content $idFile -Raw
-        if ($idContent -match "id\s*=\s*'([^']+)'") {
-            $rustdeskId = $Matches[1]
-            break
-        }
-    }
-    Write-Log "Waiting for RustDesk ID (attempt $i/6)..."
+    # Piping makes PowerShell wait for this GUI-subsystem executable
+    $out = (& $rdExe --get-id | Out-String).Trim()
+    if ($out -match '^\d{6,}$') { $rustdeskId = $out; break }
     Start-Sleep -Seconds 5
-}
-
-if (-not $rustdeskId) {
-    # Fallback: user-level
-    $userIdFile = Join-Path $env:APPDATA "RustDesk\config\RustDesk.toml"
-    if (Test-Path $userIdFile) {
-        $idContent = Get-Content $userIdFile -Raw
-        if ($idContent -match "id\s*=\s*'([^']+)'") {
-            $rustdeskId = $Matches[1]
-        }
-    }
 }
 
 if ($rustdeskId) {
-    Write-Log "RustDesk ID: $rustdeskId" -Level Success
+    Write-Log "Device ID: $rustdeskId" -Level Success
 } else {
-    Write-Log "Could not read RustDesk ID" -Level Warning
+    Write-Log "Could not read device ID" -Level Warning
 }
 
 # ============================================================
@@ -262,7 +192,7 @@ if ($rustdeskId -and $TenantName -and $ConsoleApiToken) {
 } else {
     if (-not $ConsoleApiToken) { Write-Log "No API token configured - skipping group assignment" -Level Warning }
     if (-not $TenantName) { Write-Log "No TenantName - skipping group assignment" -Level Warning }
-    if (-not $rustdeskId) { Write-Log "No RustDesk ID - skipping group assignment" -Level Warning }
+    if (-not $rustdeskId) { Write-Log "No device ID - skipping group assignment" -Level Warning }
 }
 
 # ============================================================
@@ -270,4 +200,4 @@ if ($rustdeskId -and $TenantName -and $ConsoleApiToken) {
 # ============================================================
 Remove-Item $installerPath -Force -ErrorAction SilentlyContinue
 
-Write-Log "=== RustDesk install complete (v$installedVersion) ==="
+Write-Log "=== $AppName install complete (v$installedVersion) ==="

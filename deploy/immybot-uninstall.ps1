@@ -1,43 +1,24 @@
-# RustDesk Client - ImmyBot Uninstall Script
+# Aspendora Remote - ImmyBot Uninstall Script
+# Only touches Aspendora Remote, never another RustDesk install.
 
 $ErrorActionPreference = "Stop"
+$AppName = "Aspendora Remote"
+$rdExe   = Join-Path $env:ProgramFiles "$AppName\$AppName.exe"
 
-# Stop service first
-$svc = Get-Service -Name "RustDesk" -ErrorAction SilentlyContinue
-if ($svc) {
-    Stop-Service -Name "RustDesk" -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Seconds 2
+if (Test-Path $rdExe) {
+    Write-Host "Uninstalling $AppName"
+    Start-Process -FilePath $rdExe -ArgumentList "--uninstall" -Wait
+    for ($i = 1; $i -le 12 -and (Test-Path $rdExe); $i++) { Start-Sleep -Seconds 5 }
+    if (Test-Path $rdExe) { throw "$AppName is still present after uninstall" }
 }
 
-# Find uninstaller
-$uninstallPaths = @(
-    "C:\Program Files\RustDesk\rustdesk.exe"
-)
-
-foreach ($path in $uninstallPaths) {
-    if (Test-Path $path) {
-        Write-Host "Uninstalling RustDesk via $path"
-        Start-Process -FilePath $path -ArgumentList "--uninstall" -Wait
-        Start-Sleep -Seconds 3
-        break
-    }
+# Device ID, keys and settings
+@(
+    (Join-Path $env:APPDATA $AppName),
+    (Join-Path $env:SystemRoot "ServiceProfiles\LocalService\AppData\Roaming\$AppName")
+) | Where-Object { Test-Path $_ } | ForEach-Object {
+    Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "Removed $_"
 }
 
-# Verify removal
-if (Test-Path "C:\Program Files\RustDesk\rustdesk.exe") {
-    Write-Host "WARNING: RustDesk executable still present after uninstall"
-}
-
-# Clean up config
-$configPaths = @(
-    (Join-Path $env:APPDATA "RustDesk"),
-    "C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk"
-)
-foreach ($p in $configPaths) {
-    if (Test-Path $p) {
-        Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue
-        Write-Host "Removed config directory: $p"
-    }
-}
-
-Write-Host "RustDesk uninstalled"
+Write-Host "$AppName uninstalled"
