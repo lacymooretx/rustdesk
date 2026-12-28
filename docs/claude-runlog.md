@@ -1002,7 +1002,7 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - [ ] If notarization fails: check the .p8 key decoded correctly from base64
 - [ ] Test ImmyBot deployment with signed Windows EXE
 - [ ] Clean up `MACOS_NOTARIZE_JSON` secret (no longer used)
-- [ ] Set `$ConsoleApiToken` in immybot-install.ps1 (`arc_b97afca5598709dee701cb450d260bf4809577c41a6e8687`)
+- [ ] Set `$ConsoleApiToken` in immybot-install.ps1 (value removed)
 - [ ] Change default admin password (admin@aspendora.com still has "admin")
 - [ ] Configure Entra ID SSO
 - [ ] Configure SMTP for email notifications
@@ -1235,4 +1235,14 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Tests:** Linux CI passed on `6343b641e` (run 52305879476), including the update-address tests that failed before. Mac checks never started (no free GitHub runner).
 - **Released:** `master` `01c80138b`, tag `v1.5.6`, GitHub run 52310493114 (building).
 - **Website:** new frontend image deployed; five icon files verified live. Rollback: image `aspendora-console-frontend:rollback-20261228-prelogo`, `frontend-public.bak-20261228-prelogo.tgz`.
-- **Next:** [ ] build finishes [ ] check signatures, notarization, update file [ ] download page shows 1.5.6 [ ] ImmyBot 181 version entry [ ] Hudu 1120
+- **Next:** [x] build finishes [x] check signatures, notarization, update file [x] download page shows 1.5.6 [x] ImmyBot 181 version entry [x] Hudu 1120
+
+## 2026-12-28 15:15 CST — 1.5.6 released and verified
+- **Goal:** confirm the published 1.5.6 before the link is shared.
+- **Build:** GitHub run 52310493114 succeeded at 15:09 CST after 8 reruns, mostly because no Mac runner was free.
+- **Verified:** exe and msi signed by Aspendora Technologies with a valid signature and timestamp; both dmgs and the apps inside accepted by Gatekeeper as notarized; app version 1.5.6 with the Pointer icon file; update metadata signature valid, altered copy rejected, all four hashes match; `/api/version/latest` answers v1.5.6; the exe downloaded through rd.aspendora.com matches the release.
+- **ImmyBot:** version 1.5.6 added to software 181. No deployment targets it.
+- **Tests:** Linux CI passed on `01c80138b`. Full Flutter CI missed only the Apple Silicon job (cancelled); rerun started.
+- **Files changed:** docs/claude-runlog.md, docs/app-build-progress.md
+- **Not tested:** a real self-update (first possible from 1.5.6 to the next version), the Mac service installer, ImmyBot scripts on a PC.
+- **Next:** [ ] Apple Silicon test job result

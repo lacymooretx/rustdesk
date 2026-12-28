@@ -298,5 +298,5 @@ Replaces RustDesk Server Pro's paid console with our own implementation.
 ### Update 2026-12-28: public service
 - [x] Public home page at https://rd.aspendora.com/ with client instructions and disclaimer
 - [x] Self-update fix on `master` (1.5.5 refuses its own updates)
-- [ ] Release 1.5.6 with the fix (needs Lacy's approval)
+- [x] Release 1.5.6 with the fix and the new Pointer logo (approved by Lacy; released and verified 2026-12-28)
 - ImmyBot rollout dropped unless Lacy asks: the client is a courtesy for others
