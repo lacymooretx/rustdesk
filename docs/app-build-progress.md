@@ -292,5 +292,6 @@ Replaces RustDesk Server Pro's paid console with our own implementation.
 - [x] **Phase 1b: signing key and DB password rotated** (2026-12-27, approved by Lacy). Values in Keeper.
 - [x] **Phase 2: server on 1.1.16** (2026-12-27, approved by Lacy). Same key. **PHASE COMPLETE — awaiting approval to proceed.**
 - [ ] **Decision first: keep or retire?** ControlR finds the client on only one device (Lacy's MacBook).
-- [ ] **Phase 3: client 1.5.5.** Merge (12 conflicts), default the API server to https://rd.aspendora.com (restores check-ins without reopening 21114), rework auto-update for upstream's new signed flow, CI build and signing, test on one PC.
-- [ ] **Phase 4: rollout.** Push the new client by ControlR/ImmyBot; existing clients cannot self-update because they cannot reach the API.
+- [x] **Decision 2026-12-27 (Lacy): keep Aspendora Remote; roll out without a one-PC pilot.** Approves Phases 3 and 4.
+- [ ] **Phase 3: client 1.5.5.** Merged on branch `catch-up-upstream-1.5.5`, tagged `v1.5.5`; signed GitHub build running (run 52206367351). Then merge to `master`.
+- [ ] **Phase 4: rollout.** Publish on the console Downloads page, update Lacy's MacBook, then the client PCs Lacy names (targets not chosen yet).

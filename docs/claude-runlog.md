@@ -1166,3 +1166,16 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - Count relay sessions inside the container (`nsenter -t <hbbr pid> -n ss`), not on the host, which always shows 0. Idle connections on 21119 are internet scanners.
 
 **Who still uses it (checked 2026-12-27):** no client traffic reached hbbs in about 85 s of capture, while a test registration from outside got a normal reply, so server and network are fine. 3E-ADMINPC and DESKTOP-3E2A8N6 are no longer in ControlR. ControlR software inventory finds Aspendora Remote on one device only: Lacy's MacBook (1.4.7, not running). So the closed port 21114 is probably not the main reason devices went quiet. Decide whether to keep the product before spending effort on client 1.5.5.
+
+
+## 2026-12-27 19:55-20:10 CST: Client 1.5.5 merge, signed-update setup, console change
+
+- **Goal**: Phase 3. Decision from Lacy: keep, no pilot, roll out.
+- **Merge**: upstream 1.5.5 into `catch-up-upstream-1.5.5` (12 conflicts). `hbb_common` branch `aspendora-custom-1.5.5` (313c274) = upstream 4aa4ed2 + our server config commit.
+- **Updates**: clients ask `https://rd.aspendora.com/api/version/latest`, accept only `github.com/lacymooretx/rustdesk/releases/tag/vX.Y.Z`, and verify `rustdesk-update.json` with our Ed25519 key. The key is in Keeper, "Aspendora Remote - update signing key", and is a GitHub Actions secret/variable. Losing or replacing it strands installed clients.
+- **Check-in**: default API server is now https://rd.aspendora.com, so port 21114 stays closed.
+- **macOS bug fixed**: install/uninstall/update scripts did not quote paths, so the space in "Aspendora Remote" sent the service files to `com.carriez.Aspendora`. Silent root auto-update on macOS stays off for renamed apps (same problem in its script); the Update button works from the fixed script.
+- **Console**: `routes/update.py` serves the newest `vX.Y.Z` release that has signed metadata, else nightly. Built on the Mac and deployed. Rollback: image `aspendora-console-backend:rollback-20261227-pre155`, file `update.py.bak-20261227`.
+- **Checks**: updater Python tests 14/14; generated macOS install script inspected and `sh -n` clean; embedded key matches Keeper; console smoke checks OK. Rust tests run in the build.
+- **Security finding**: public git history (commit 589d17756, 2026-06) contains the plaintext unattended password once set on 3E-ADMINPC. Current docs are clean. Treat it as compromised wherever it was reused.
+- **Next**: wait for the build, verify signatures, merge to master, publish, update Hudu 1120.
