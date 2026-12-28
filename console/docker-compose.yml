@@ -45,8 +45,8 @@ services:
     ports:
       - "8117:8000"
     environment:
-      DATABASE_URL: postgresql+asyncpg://aspendora_console:${CONSOLE_DB_PASSWORD:-postgres}@aspendora-console-db:5432/aspendora_console
-      SECRET_KEY: ${CONSOLE_SECRET_KEY:-change-me-in-production}
+      DATABASE_URL: postgresql+asyncpg://aspendora_console:${CONSOLE_DB_PASSWORD:?missing - see Keeper}@aspendora-console-db:5432/aspendora_console
+      SECRET_KEY: ${CONSOLE_SECRET_KEY:?missing - see Keeper}
       CORS_ORIGINS: '["https://rd.aspendora.com"]'
       ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
       ENTRA_CLIENT_SECRET: ${ENTRA_CLIENT_SECRET:-}

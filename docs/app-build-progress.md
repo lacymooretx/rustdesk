@@ -289,7 +289,7 @@ Replaces RustDesk Server Pro's paid console with our own implementation.
 ## Phase: Catch-up to current versions (started 2026-12-27)
 
 - [x] **Phase 1: console.** SSO 500 fixed, Python/npm dependencies updated, deployed and verified. Details in the runlog. **PHASE COMPLETE — awaiting approval to proceed.**
-- [ ] **Phase 1b: rotate console signing key and DB password** (both are defaults from the public repo). Do first.
-- [ ] **Phase 2: server.** hbbs/hbbr 1.1.15 -> 1.1.16 (back up the data dir, keep the same key, outside business hours). Drops live sessions briefly.
+- [x] **Phase 1b: signing key and DB password rotated** (2026-12-27, approved by Lacy). Values in Keeper.
+- [x] **Phase 2: server on 1.1.16** (2026-12-27, approved by Lacy). Same key. **PHASE COMPLETE — awaiting approval to proceed.**
 - [ ] **Phase 3: client 1.5.5.** Merge (12 conflicts), default the API server to https://rd.aspendora.com (restores check-ins without reopening 21114), rework auto-update for upstream's new signed flow, CI build and signing, test on one PC.
 - [ ] **Phase 4: rollout.** Push the new client by ControlR/ImmyBot; existing clients cannot self-update because they cannot reach the API.

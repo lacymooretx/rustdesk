@@ -1153,3 +1153,14 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 **Correction, deploy method:** this deploy ran `docker compose build` on docker-apps, which the Hudu runbook (article 1012) forbids since the 2026-12-10 memory incident. No harm done (26 GB available, nothing killed). In future build on the Mac with `--platform linux/amd64`, `docker save | ssh docker-apps sudo docker load`, then `up -d --no-deps --no-build`.
 
 **Security, awaiting approval:** production `.env` sets neither CONSOLE_SECRET_KEY nor CONSOLE_DB_PASSWORD, so the console runs on the default values in the source. That source is in the public GitHub repo. Audit log shows nothing unexpected. Fix: generate both, store in Keeper, set in `.env`, change the DB role password, recreate the backend (signs everyone out).
+
+---
+
+## 2026-12-27 (Sun, ~19:50 CST) — Rotate console secrets, RustDesk server 1.1.16 (both approved by Lacy)
+
+**Secrets.** Added CONSOLE_SECRET_KEY and CONSOLE_DB_PASSWORD to the Keeper record `app: aspendora-console`, which generates the server `.env` through `/opt/secrets-sync/bin/app-secrets-sync --app aspendora-console` (never edit that `.env` by hand). Changed the `aspendora_console` role password, recreated the backend. Compose now uses `${VAR:?...}`, so it refuses to start on defaults. Verified: old DB password rejected, token signed with the old key rejected, login check 401, no errors.
+- Mistake: the first compose edit had an unquoted `: ` in the error text, which is invalid YAML. The validation line did not stop the script (`cmd && echo` does not trip `set -e`), so the DB password changed before the backend could restart. The backend ran on already-open connections until the fix moments later; no errors logged.
+- The pre-rotation rollback images still work, since both values come from `.env`.
+
+**Server.** hbbs/hbbr 1.1.15 -> 1.1.16. Key files unchanged, 4 peers, DB integrity ok, ports 21115-21119 open. Backup: `/opt/services/backups/rustdesk/data-pre-1.1.16-20261227.tgz`. Rollback: `docker tag rustdesk/rustdesk-server:rollback-1.1.15 rustdesk/rustdesk-server:latest`, then `docker compose up -d --pull never` in `/opt/services/rustdesk`.
+- Count relay sessions inside the container (`nsenter -t <hbbr pid> -n ss`), not on the host, which always shows 0. Idle connections on 21119 are internet scanners.
