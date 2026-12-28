@@ -22,12 +22,14 @@ import SSOCallback from './pages/SSOCallback'
 import Notifications from './pages/Notifications'
 import Settings from './pages/Settings'
 import Downloads from './pages/Downloads'
+import PublicDownload from './pages/PublicDownload'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/sso-callback" element={<SSOCallback />} />
+      <Route path="/download" element={<PublicDownload />} />
 
       <Route
         element={

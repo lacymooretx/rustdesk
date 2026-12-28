@@ -1207,3 +1207,12 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Lacy's MacBook**: app updated 1.4.7 -> 1.5.5 in /Applications, signature checked, `--version` works. Not opened, service not installed. Old app kept in `~/Library/Caches/aspendora-remote-rollback/`. The March `com.carriez.Aspendora` files in /Library are still there.
 - **Known CI failures on GitHub master** (before this branch): missing `unzip` on Windows, Homebrew LLVM on Intel Mac (both fixed on this branch), and Rust error E0277 in the Ubuntu "CI" workflow (not looked into).
 - **Next**: Lacy names the PCs, then create the ImmyBot deployment; merge this branch to `master` (needs Lacy's OK).
+
+### 2026-12-28 06:20-06:23 CST: merged to master, public download page live
+
+- **Merge**: `catch-up-upstream-1.5.5` fast-forwarded into `master` (approved by Lacy) and pushed.
+- **Public page**: https://rd.aspendora.com/download, no login (approved by Lacy). `PublicDownload.jsx`, same data as the console Downloads page (`/api/update/downloads`), visitor's own platform listed first. The console page stays at `/downloads`. `services/api.js` no longer sends an expired session on `/download` to the login page.
+- **Deploy**: image built on the Mac. Rollback: image `aspendora-console-frontend:rollback-20261228-prepubdl`, source `frontend-src.bak-20261228.tgz` in `/opt/services/aspendora-console`.
+- **Checks**: lint and build clean; page viewed as a Windows and a Mac visitor; live page shows 1.5.5; the exe downloaded through the page's link matches the signed release SHA256.
+- **CI**: the old Ubuntu failure was `wl-clipboard-rs` 0.9.0 not compiling on the newest Rust. The merge brings 0.9.3; result of the new run pending.
+- **Next**: Lacy names the PCs, then create the ImmyBot deployment.

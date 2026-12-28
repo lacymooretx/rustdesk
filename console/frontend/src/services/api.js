@@ -26,7 +26,7 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('auth_token');
       localStorage.removeItem('auth_user');
-      if (window.location.pathname !== '/login') {
+      if (!['/login', '/download'].includes(window.location.pathname)) {
         window.location.href = '/login';
       }
     }

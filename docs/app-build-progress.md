@@ -292,5 +292,5 @@ Replaces RustDesk Server Pro's paid console with our own implementation.
 - [x] **Phase 1b: signing key and DB password rotated** (2026-12-27, approved by Lacy). Values in Keeper.
 - [x] **Phase 2: server on 1.1.16** (2026-12-27, approved by Lacy). Same key. **PHASE COMPLETE — awaiting approval to proceed.**
 - [x] **Decision 2026-12-27 (Lacy): keep Aspendora Remote; roll out without a one-PC pilot.** Approves Phases 3 and 4.
-- [x] **Phase 3: client 1.5.5.** Published 2026-12-28 03:11 CST as `v1.5.5`; signatures, notarization and update metadata verified. Merge of `catch-up-upstream-1.5.5` to `master` awaits approval.
-- [ ] **Phase 4: rollout.** Done: console Downloads page, app on Lacy's MacBook, ImmyBot scripts and version 1.5.5. Remaining: the PCs Lacy names (targets not chosen yet).
+- [x] **Phase 3: client 1.5.5.** Published 2026-12-28 03:11 CST as `v1.5.5`; signatures, notarization and update metadata verified. Merged to `master` 2026-12-28.
+- [ ] **Phase 4: rollout.** Done: console Downloads page, public page https://rd.aspendora.com/download, app on Lacy's MacBook, ImmyBot scripts and version 1.5.5. Remaining: the PCs Lacy names (targets not chosen yet).
