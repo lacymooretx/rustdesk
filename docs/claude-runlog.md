@@ -1164,3 +1164,5 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 
 **Server.** hbbs/hbbr 1.1.15 -> 1.1.16. Key files unchanged, 4 peers, DB integrity ok, ports 21115-21119 open. Backup: `/opt/services/backups/rustdesk/data-pre-1.1.16-20261227.tgz`. Rollback: `docker tag rustdesk/rustdesk-server:rollback-1.1.15 rustdesk/rustdesk-server:latest`, then `docker compose up -d --pull never` in `/opt/services/rustdesk`.
 - Count relay sessions inside the container (`nsenter -t <hbbr pid> -n ss`), not on the host, which always shows 0. Idle connections on 21119 are internet scanners.
+
+**Who still uses it (checked 2026-12-27):** no client traffic reached hbbs in about 85 s of capture, while a test registration from outside got a normal reply, so server and network are fine. 3E-ADMINPC and DESKTOP-3E2A8N6 are no longer in ControlR. ControlR software inventory finds Aspendora Remote on one device only: Lacy's MacBook (1.4.7, not running). So the closed port 21114 is probably not the main reason devices went quiet. Decide whether to keep the product before spending effort on client 1.5.5.
