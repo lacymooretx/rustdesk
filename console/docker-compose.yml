@@ -1,7 +1,28 @@
 name: aspendora-console
 
 services:
+  db-pgshim:
+    # Phase 4 (2026-12-11): db moved to db-01. This shim keeps the old hostname(s) and forwards to
+    # the central pg-forwarder ("postgres" on infra-net) -> db-01 (db-02 after a failover). docs/postgres-consolidation-plan.md
+    image: haproxy:3.0-alpine
+    container_name: aspendora-console-pgshim
+    restart: unless-stopped
+    volumes:
+      - /opt/services/pg-forwarder/shim.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks:
+      console-internal:
+        aliases: [aspendora-console-db, db]
+      infra-net: {}
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 5432"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 64m
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
   db:
+    profiles: ["retired-20261211"]   # moved to db-01 2026-12-11 (Phase 4); do not revive (hostname split-brain)
     image: postgres:16-alpine
     container_name: aspendora-console-db
     restart: unless-stopped
@@ -13,13 +34,18 @@ services:
       - console_postgres_data:/var/lib/postgresql/data
     networks:
       - console-internal
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
 
   backend:
     build: ./backend
     container_name: aspendora-console-backend
     restart: unless-stopped
+    ports:
+      - "8117:8000"
     environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:${CONSOLE_DB_PASSWORD:-postgres}@db:5432/aspendora_console
+      DATABASE_URL: postgresql+asyncpg://aspendora_console:${CONSOLE_DB_PASSWORD:-postgres}@aspendora-console-db:5432/aspendora_console
       SECRET_KEY: ${CONSOLE_SECRET_KEY:-change-me-in-production}
       CORS_ORIGINS: '["https://rd.aspendora.com"]'
       ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
@@ -28,28 +54,37 @@ services:
       ENTRA_REDIRECT_URI: ${ENTRA_REDIRECT_URI:-https://rd.aspendora.com/api/auth/sso/callback}
       ENTRA_ENABLED: ${ENTRA_ENABLED:-false}
     depends_on:
-      - db
+      - db-pgshim
     networks:
       - console-internal
-      - proxy-network
+      - infra-net
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
 
   frontend:
     build: ./frontend
     container_name: aspendora-console-frontend
     restart: unless-stopped
+    ports:
+      - "8118:80"
     depends_on:
       - backend
     networks:
       - console-internal
-      - proxy-network
+      - infra-net
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     labels:
       - com.centurylinklabs.watchtower.enable=true
 
 networks:
   console-internal:
     driver: bridge
-  proxy-network:
+  infra-net:
     external: true
 
 volumes:
   console_postgres_data:
+    name: aspendora-console_console_postgres_data

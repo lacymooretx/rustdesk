@@ -283,3 +283,12 @@ Replaces RustDesk Server Pro's paid console with our own implementation.
 1. Push hbb_common `aspendora-custom`.
 2. Fast-forward + push `origin/master`.
 3. Trigger `Flutter Nightly Build` to confirm compile + signing.
+
+---
+
+## Phase: Catch-up to current versions (started 2026-12-27)
+
+- [x] **Phase 1: console.** SSO 500 fixed, Python/npm dependencies updated, deployed and verified. Details in the runlog. **PHASE COMPLETE — awaiting approval to proceed.**
+- [ ] **Phase 2: server.** hbbs/hbbr 1.1.15 -> 1.1.16 (back up the data dir, keep the same key, outside business hours). Drops live sessions briefly.
+- [ ] **Phase 3: client 1.5.5.** Merge (12 conflicts), default the API server to https://rd.aspendora.com (restores check-ins without reopening 21114), rework auto-update for upstream's new signed flow, CI build and signing, test on one PC.
+- [ ] **Phase 4: rollout.** Push the new client by ControlR/ImmyBot; existing clients cannot self-update because they cannot reach the API.

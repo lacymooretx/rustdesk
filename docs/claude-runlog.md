@@ -1123,3 +1123,29 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 **Deploy:** console deployed as plain source copy at `/opt/services/aspendora-console` on VM 301 (NOT a git checkout). Shipped 4 changed files via tar/scp (backed up update.py, did NOT touch .env or docker-compose.yml), `sudo docker compose build backend frontend && up -d`. Containers recreated, healthy. Verified public https://rd.aspendora.com/api/update/downloads → 200 with grouped assets; backend logs show authenticated browser loads via NPM returning 200.
 
 **Note:** version currently shows 1.4.6 (nightly mid-publish during the 1.4.7 catch-up build); will update to 1.4.7 once that build finishes (10-min release cache). To deploy future console changes: copy files to /opt/services/aspendora-console on docker-apps, `sudo docker compose build && up -d`.
+
+---
+
+## 2026-12-27 (Sun, ~19:45-20:30 CST) — Fix SSO 500, update console dependencies, assess upstream lag
+
+**Symptom:** Microsoft sign-in at rd.aspendora.com returned Internal Server Error (19:40 CST / 01:40 UTC).
+
+**Root cause:** Postgres moved to db-01 behind HAProxy on 2026-12-11. The shim and pg-forwarder close connections idle for 12 h. The backend's SQLAlchemy pool had no liveness check, so the first query after a quiet spell got `asyncpg InterfaceError: connection is closed`. Entra itself was fine.
+
+**Fix (f15791355):** `pool_pre_ping=True`, `pool_recycle=1800` in `console/backend/app/database.py`. Reproduced locally by killing the pooled connection: old build fails with the same error, new build passes.
+
+**Console updates:** Python deps to current (FastAPI 0.169.1, Starlette 1.11.2, SQLAlchemy 2.0.59, python-jose 3.5.0 etc.); bcrypt stays at 4.0.1 (passlib 1.7.4). npm deps updated, react-router-dom 6 -> 7, `npm audit` 22 -> 0. Frontend build image Node 20 -> 24. `docker-compose.yml` synced from the server (repo copy predated the DB move).
+
+**Verified:** same smoke script on old/new builds (all list GET routes, simulated SSO x2, bad state, login, sysinfo, heartbeat): identical. All 14 pages loaded in Chrome with no console errors. Production: health 200, SSO enabled 200, DB-backed login check 401. A real Microsoft sign-in after deploy was NOT tested.
+
+**Rollback (docker-apps):** images `aspendora-console-backend:rollback-20261227` (original), `:rollback-20261227-poolfix` (fix only), `aspendora-console-frontend:rollback-20261227`; old source in `/opt/services/aspendora-console/pre-deps-20261227.tgz` and `database.py.bak-20261227`.
+
+**Remaining pip-audit findings:** python-jose PYSEC-2026-4298, ecdsa PYSEC-2026-1325, pillow CVE-2026-137940. Not assessed.
+
+**Found, not changed:**
+- TCP 21114 (client heartbeat / update check over HTTP) is closed publicly and nothing listens on it on docker-apps. No device has checked in since 2026-06-16.
+- rustdesk-server is 1.1.15; 1.1.16 fixes a UDP reflection/amplification issue. Compose has Watchtower labels but no Watchtower container is running.
+- Client is 1.4.7; upstream is 1.5.5 (623 commits). Trial merge: 12 conflicts. Upstream's update check now only accepts rustdesk/rustdesk GitHub release URLs, so our own-server update patch must be redesigned.
+- GitHub nightly build disabled for inactivity since Aug 2026; last runs failed only on the Linux AppImage jobs.
+
+**Next:** see app-build-progress.md, awaiting approval.
