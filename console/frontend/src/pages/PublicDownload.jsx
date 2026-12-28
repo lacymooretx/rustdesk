@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
 import api from '../services/api'
@@ -51,7 +52,8 @@ export default function PublicDownload() {
           <img src="/icon-192.png" alt="" className="mx-auto mb-4 h-16 w-16 rounded-2xl" />
           <h1 className="text-2xl font-bold text-slate-900">Download Aspendora Remote</h1>
           <p className="mt-2 text-sm text-slate-600">
-            Lets the Aspendora Technologies support team connect to your computer to help you.
+            See and control another computer over the internet.{' '}
+            <Link to="/#install" className="text-indigo-700 underline">How to use it</Link>
           </p>
           {data?.version && <p className="mt-1 text-xs text-slate-500">Version {data.version}</p>}
         </header>
@@ -105,8 +107,13 @@ export default function PublicDownload() {
         ))}
 
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-          Only share your ID and password with Aspendora support. If someone you weren’t expecting
-          asks you to install this, don’t. Contact us first.
+          Did someone you weren’t expecting ask you to install this? Don’t. Never share your ID and
+          password with anyone who contacted you first.
+        </p>
+
+        <p className="text-center text-xs text-slate-500">
+          Free, with no warranty or support. Use it at your own risk. By downloading, you accept the{' '}
+          <Link to="/#disclaimer" className="underline">disclaimer</Link>.
         </p>
       </div>
     </main>

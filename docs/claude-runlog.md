@@ -1214,5 +1214,16 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Public page**: https://rd.aspendora.com/download, no login (approved by Lacy). `PublicDownload.jsx`, same data as the console Downloads page (`/api/update/downloads`), visitor's own platform listed first. The console page stays at `/downloads`. `services/api.js` no longer sends an expired session on `/download` to the login page.
 - **Deploy**: image built on the Mac. Rollback: image `aspendora-console-frontend:rollback-20261228-prepubdl`, source `frontend-src.bak-20261228.tgz` in `/opt/services/aspendora-console`.
 - **Checks**: lint and build clean; page viewed as a Windows and a Mac visitor; live page shows 1.5.5; the exe downloaded through the page's link matches the signed release SHA256.
-- **CI**: the old Ubuntu failure was `wl-clipboard-rs` 0.9.0 not compiling on the newest Rust. The merge brings 0.9.3; result of the new run pending.
+- **CI**: the old Ubuntu failure was `wl-clipboard-rs` 0.9.0 not compiling on the newest Rust. The merge brings 0.9.3; it compiles now; the remaining test failures are covered in the next entry.
 - **Next**: Lacy names the PCs, then create the ImmyBot deployment.
+
+### 2026-12-28 07:10-07:45 CST: public home page, broken self-update found and fixed in code
+
+- **Audience change (Lacy)**: Aspendora Remote is a courtesy for other people; Aspendora probably won't use it. No ImmyBot rollout is planned unless Lacy asks for one.
+- **Home page**: https://rd.aspendora.com/ (`console/frontend/src/pages/Home.jsx`), no login. Links to login and download, instructions for the client itself (install, let someone connect, connect to another computer, unattended access), scam warning, disclaimer, what our server receives, RustDesk/AGPL credit and source link. Client labels in the steps were taken from the 1.5.5 source; recheck them after a client upgrade. `/` used to redirect to the dashboard; unknown addresses now go to the home page. Signed-in users see "Open console".
+- **Download page**: wording no longer says it is for Aspendora support; links to the instructions and disclaimer.
+- **Rollback**: image `aspendora-console-frontend:rollback-20261228-prehome`, source `frontend-src.bak-20261228-prehome.tgz`.
+- **BUG in the published 1.5.5**: `get_update_download_file_from_url` in `src/updater/artifact.rs` still required the `rustdesk` GitHub owner, so every self-update (Windows, Mac, Update button) is refused. Missed in the merge; the unit test caught it in the Linux CI. Fixed on `master`; needs a new release (1.5.6). 1.5.5 installs must be updated by hand once.
+- **Also fixed**: the "Download" link in the client's update notice opened the March nightly release; now https://rd.aspendora.com/download.
+- **CI (Linux "CI" workflow)**: 8 failing tests, 2 causes. The artifact test above, and hbb_common `test_check_ws`, which expected RustDesk's public server; it stopped before restoring its settings, which left WebSocket mode on in the runner's config and is the likely cause of the 6 connection tests failing after it. `test_check_ws` passes locally with the fix.
+- **Next**: CI result on the fix; Lacy approves release 1.5.6.

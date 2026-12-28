@@ -294,3 +294,9 @@ Replaces RustDesk Server Pro's paid console with our own implementation.
 - [x] **Decision 2026-12-27 (Lacy): keep Aspendora Remote; roll out without a one-PC pilot.** Approves Phases 3 and 4.
 - [x] **Phase 3: client 1.5.5.** Published 2026-12-28 03:11 CST as `v1.5.5`; signatures, notarization and update metadata verified. Merged to `master` 2026-12-28.
 - [ ] **Phase 4: rollout.** Done: console Downloads page, public page https://rd.aspendora.com/download, app on Lacy's MacBook, ImmyBot scripts and version 1.5.5. Remaining: the PCs Lacy names (targets not chosen yet).
+
+### Update 2026-12-28: public service
+- [x] Public home page at https://rd.aspendora.com/ with client instructions and disclaimer
+- [x] Self-update fix on `master` (1.5.5 refuses its own updates)
+- [ ] Release 1.5.6 with the fix (needs Lacy's approval)
+- ImmyBot rollout dropped unless Lacy asks: the client is a courtesy for others

@@ -444,7 +444,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       final isToUpdate = (isWindows || isMacOS) && bind.mainIsInstalled();
       String btnText = isToUpdate ? 'Update' : 'Download';
       GestureTapCallback onPressed = () async {
-        final Uri url = Uri.parse('https://github.com/lacymooretx/rustdesk/releases/tag/nightly');
+        final Uri url = Uri.parse('https://rd.aspendora.com/download');
         await launchUrl(url);
       };
       if (isToUpdate) {
