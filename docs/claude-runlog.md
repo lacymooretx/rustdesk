@@ -1227,3 +1227,12 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Also fixed**: the "Download" link in the client's update notice opened the March nightly release; now https://rd.aspendora.com/download.
 - **CI (Linux "CI" workflow)**: 8 failing tests, 2 causes. The artifact test above, and hbb_common `test_check_ws`, which expected RustDesk's public server; it stopped before restoring its settings, which left WebSocket mode on in the runner's config and is the likely cause of the 6 connection tests failing after it. `test_check_ws` passes locally with the fix.
 - **Next**: CI result on the fix; Lacy approves release 1.5.6.
+
+## 2026-12-28 08:05 CST — New Pointer logo, release 1.5.6 started
+- **Goal:** replace the unreadable logo; release 1.5.6 with the self-update fix.
+- **Why:** Lacy said the logo was not readable and asked for one separate from Aspendora's. Six options were shown; Lacy chose **Pointer** (cursor on a blue screen, `#1550e0`).
+- **Done:** all Windows, Mac, tray, Android, iOS, in-app and website icons regenerated. Source drawing: `res/logo.svg`. Sizes 16-24 px and the Windows tray use a bolder variant. The Mac tray image is a black template with the cursor cut out.
+- **Tests:** Linux CI passed on `6343b641e` (run 52305879476), including the update-address tests that failed before. Mac checks never started (no free GitHub runner).
+- **Released:** `master` `01c80138b`, tag `v1.5.6`, GitHub run 52310493114 (building).
+- **Website:** new frontend image deployed; five icon files verified live. Rollback: image `aspendora-console-frontend:rollback-20261228-prelogo`, `frontend-public.bak-20261228-prelogo.tgz`.
+- **Next:** [ ] build finishes [ ] check signatures, notarization, update file [ ] download page shows 1.5.6 [ ] ImmyBot 181 version entry [ ] Hudu 1120
