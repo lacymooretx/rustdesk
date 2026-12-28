@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200">
-  <rect width="800" height="200" fill="#1a1a2e"/>
-  <path d="M60 140 C100 110, 200 80, 380 60 L460 30 L560 100 C500 90, 380 110, 300 130 Z" fill="#b91c28" stroke="none"/>
-  <text x="400" y="170" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="white" text-anchor="middle">Aspendora Remote</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200"><rect width="800" height="200" fill="#fff"/><g transform="translate(70 40) scale(1.875)"><rect width="64" height="64" rx="14" fill="#1550e0"/><rect x="8" y="11" width="48" height="35" rx="6" fill="#fff"/><rect x="21" y="50" width="22" height="5" rx="2.5" fill="#fff"/><path d="M25 16v24.5l6-5.2 3.7 7.7 5-2.4-3.7-7.5 8-.8z" fill="#1550e0"/></g><text x="220" y="120" font-family="Arial, sans-serif" font-size="56" font-weight="bold" fill="#161616">Aspendora Remote</text></svg>

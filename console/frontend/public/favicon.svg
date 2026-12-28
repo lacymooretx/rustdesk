@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shield -->
-  <path d="M32 4 L56 14 C56 14 58 38 32 60 C6 38 8 14 8 14 Z" fill="#4f46e5"/>
-  <!-- Letter A -->
-  <path d="M32 16 L21 48 H26.5 L29 39.5 H35 L37.5 48 H43 L32 16Z M30.2 34.5 L32 25 L33.8 34.5 Z" fill="white"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1550e0"/><rect x="8" y="11" width="48" height="35" rx="6" fill="#fff"/><rect x="21" y="50" width="22" height="5" rx="2.5" fill="#fff"/><path d="M25 16v24.5l6-5.2 3.7 7.7 5-2.4-3.7-7.5 8-.8z" fill="#1550e0"/></svg>
