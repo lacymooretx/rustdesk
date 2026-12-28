@@ -1186,3 +1186,14 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Fix**: `flutter-build.yml` step "Provide unzip for flutter-action" (small wrapper around the runner's 7-Zip; does nothing if `unzip` exists). Argument handling tested locally.
 - **Tag**: `v1.5.5` moved from 34598293a to ab720893c. Only the SBOM had been published under it, no installers. Old run cancelled; new run 52207636947.
 - **Next**: wait for the build, verify signatures, merge to master, publish, update Hudu 1120.
+
+### 2026-12-27 22:46-22:55 CST: second v1.5.5 build stalled, two build fixes, restarted
+
+- **Result** (run 52207636947): Windows x64 passed; its exe and msi carry valid Aspendora signatures with DigiCert timestamps. Linux and Android passed. No Mac or Windows installers were published.
+  - Intel Mac: Homebrew has no Intel bottle for `llvm`, so it was compiling LLVM from source (2.5 h, unfinished). Fix: install only `create-dmg` there and let bindgen use Xcode's libclang.
+  - Windows ARM64: new in 1.5.5, never shipped by us. DigiCert `smctl sign` hung on the first file for 1.5 h. Fix: removed from the release and the signed metadata; ARM PCs use the x64 client under emulation.
+  - Apple Silicon Mac: GitHub had no free runner and dropped the job after 15 min. Not a code problem; rerun if it happens again.
+- **Also**: time limits on the signing steps (20 min) and the Mac tool install (30 min).
+- **Checks**: updater Python tests 14/14 (need the `cryptography` package); sign and verify commands from the workflow run with a throwaway key and the four remaining installers. The Mac fix is only proven once the build passes.
+- **Tag**: `v1.5.5` moved from ab720893c to the fix commit. No Windows or Mac installers or update metadata had been published under it.
+- **Next**: wait for the build, verify signatures, merge to master, publish, update Hudu 1120, fix the ImmyBot scripts.
