@@ -1197,3 +1197,13 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Checks**: updater Python tests 14/14 (need the `cryptography` package); sign and verify commands from the workflow run with a throwaway key and the four remaining installers. The Mac fix is only proven once the build passes.
 - **Tag**: `v1.5.5` moved from ab720893c to the fix commit. No Windows or Mac installers or update metadata had been published under it.
 - **Next**: wait for the build, verify signatures, merge to master, publish, update Hudu 1120, fix the ImmyBot scripts.
+
+### 2026-12-27 22:55 - 2026-12-28 03:30 CST: v1.5.5 published and verified, ImmyBot prepared
+
+- **Build**: run 52227077042 passed on attempt 7. The first attempt and six retries were needed only because GitHub had no free Mac runner. Both build fixes worked (Intel Mac without Homebrew LLVM; no Windows ARM64). Published 03:11 CST.
+- **Verified on the published files**: Windows exe and msi Authenticode valid (Aspendora Technologies, LLC); both dmgs stapled, apps accepted by Gatekeeper as Notarized Developer ID; `rustdesk-update.json` signature valid against the key built into the client, tampered copy rejected; size and SHA256 of all four installers match. The signature covers `RustDesk update metadata v1\n` + the file, not the file alone. Rust tests in both Mac jobs passed.
+- **Console**: Downloads lists 1.5.5 and `/api/version/latest` returns the v1.5.5 release.
+- **ImmyBot** (software 181): scripts 163/164/165 replaced from `deploy/`, read back identical; install script timeout 900 s; version 1.5.5 added. No deployments. Every new release needs a new version entry there. Not tested by a real install on Windows.
+- **Lacy's MacBook**: app updated 1.4.7 -> 1.5.5 in /Applications, signature checked, `--version` works. Not opened, service not installed. Old app kept in `~/Library/Caches/aspendora-remote-rollback/`. The March `com.carriez.Aspendora` files in /Library are still there.
+- **Known CI failures on GitHub master** (before this branch): missing `unzip` on Windows, Homebrew LLVM on Intel Mac (both fixed on this branch), and Rust error E0277 in the Ubuntu "CI" workflow (not looked into).
+- **Next**: Lacy names the PCs, then create the ImmyBot deployment; merge this branch to `master` (needs Lacy's OK).
