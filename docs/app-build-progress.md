@@ -293,5 +293,5 @@ Replaces RustDesk Server Pro's paid console with our own implementation.
 - [x] **Phase 2: server on 1.1.16** (2026-12-27, approved by Lacy). Same key. **PHASE COMPLETE — awaiting approval to proceed.**
 - [ ] **Decision first: keep or retire?** ControlR finds the client on only one device (Lacy's MacBook).
 - [x] **Decision 2026-12-27 (Lacy): keep Aspendora Remote; roll out without a one-PC pilot.** Approves Phases 3 and 4.
-- [ ] **Phase 3: client 1.5.5.** Merged on branch `catch-up-upstream-1.5.5`, tagged `v1.5.5`; signed GitHub build running (run 52206367351). Then merge to `master`.
+- [ ] **Phase 3: client 1.5.5.** Merged on branch `catch-up-upstream-1.5.5`, tagged `v1.5.5`; signed GitHub build running (run 52207636947). Then merge to `master`.
 - [ ] **Phase 4: rollout.** Publish on the console Downloads page, update Lacy's MacBook, then the client PCs Lacy names (targets not chosen yet).

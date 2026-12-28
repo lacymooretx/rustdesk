@@ -1179,3 +1179,10 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Checks**: updater Python tests 14/14; generated macOS install script inspected and `sh -n` clean; embedded key matches Keeper; console smoke checks OK. Rust tests run in the build.
 - **Security finding**: public git history (commit 589d17756, 2026-06) contains the plaintext unattended password once set on 3E-ADMINPC. Current docs are clean. Treat it as compromised wherever it was reused.
 - **Next**: wait for the build, verify signatures, merge to master, publish, update Hudu 1120.
+
+### 2026-12-27 20:09-20:12 CST: first v1.5.5 build failed, restarted
+
+- **Result**: both Windows jobs in run 52206367351 failed within a minute, before compiling anything. The GitHub Windows images no longer include `unzip`; flutter-action downloads Flutter, fails to extract it and still reports success.
+- **Fix**: `flutter-build.yml` step "Provide unzip for flutter-action" (small wrapper around the runner's 7-Zip; does nothing if `unzip` exists). Argument handling tested locally.
+- **Tag**: `v1.5.5` moved from 34598293a to ab720893c. Only the SBOM had been published under it, no installers. Old run cancelled; new run 52207636947.
+- **Next**: wait for the build, verify signatures, merge to master, publish, update Hudu 1120.
