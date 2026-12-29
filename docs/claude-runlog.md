@@ -1247,4 +1247,5 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Not tested:** a real self-update (first possible from 1.5.6 to the next version), the Mac service installer, ImmyBot scripts on a PC.
 - **Apple Silicon tests (17:30 CST):** never started; no runner free in 8 more reruns. Not a test failure. The Intel Mac tests passed. They run again with the next code push.
 - **Decision (Lacy):** leave 1.5.5 on the MacBook.
+- **Console API token "ImmyBot Deploy":** revoked 2026-12-28 (approved by Lacy) because its value was in this repo's history. Set `is_active=false` in `api_tokens`; the console answers 401 to it.
 - **Next:** nothing open.
