@@ -1245,4 +1245,6 @@ Sign the Windows nightly .exe and .msi with DigiCert KeyLocker so SmartScreen/De
 - **Tests:** Linux CI passed on `01c80138b`. Full Flutter CI missed only the Apple Silicon job (cancelled); rerun started.
 - **Files changed:** docs/claude-runlog.md, docs/app-build-progress.md
 - **Not tested:** a real self-update (first possible from 1.5.6 to the next version), the Mac service installer, ImmyBot scripts on a PC.
-- **Next:** [ ] Apple Silicon test job result
+- **Apple Silicon tests (17:30 CST):** never started; no runner free in 8 more reruns. Not a test failure. The Intel Mac tests passed. They run again with the next code push.
+- **Decision (Lacy):** leave 1.5.5 on the MacBook.
+- **Next:** nothing open.
